@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b16;color:#00d9ff;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;padding:25px 15px;
+}
+h1{letter-spacing:7px;margin-top:35px}
+.circle{
+ width:190px;height:190px;border:3px solid #00d9ff;
+ border-radius:50%;margin:45px auto;
+ display:grid;place-items:center;
+ box-shadow:0 0 30px #008cff;
+ font-size:27px;
+ animation:pulse 2s infinite;
+}
+@keyframes pulse{
+ 50%{box-shadow:0 0 55px #00d9ff}
+}
+button{
+ background:#00bfff;color:#00111c;border:0;
+ padding:14px 25px;border-radius:25px;
+ font-size:16px;margin:8px;cursor:pointer;
+}
+#status{color:#fff;margin:20px}
+#answer{color:white;max-width:500px;margin:20px auto}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI ASSISTANT</p>
+<div class="circle">JARVIS</div>
+<div id="status">SYSTEM ONLINE</div>
+<button onclick="startListening()">🎤 TALK TO JARVIS</button>
+<button onclick="stopListening()">STOP</button>
+<div id="answer">Awaiting your command...</div>
+
+<script>
+const statusText=document.getElementById("status");
+const answer=document.getElementById("answer");
+let recognition;
+
+function startListening(){
+ const SpeechRecognition=window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  statusText.textContent="Speech recognition unavailable";
+  return;
+ }
+ recognition=new SpeechRecognition();
+ recognition.lang="en-IN";
+ recognition.onstart=()=>statusText.textContent="LISTENING...";
+ recognition.onresult=e=>{
+  const command=e.results[0][0].transcript;
+  answer.textContent="You said: "+command;
+  speak("I heard you. "+command);
+ };
+ recognition.onerror=()=>statusText.textContent="Microphone error";
+ recognition.onend=()=>statusText.textContent="SYSTEM ONLINE";
+ recognition.start();
+}
+function speak(text){
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="en-IN";
+ speechSynthesis.speak(speech);
+}
+function stopListening(){
+ if(recognition)recognition.stop();
+ speechSynthesis.cancel();
+ statusText.textContent="SYSTEM ONLINE";
+}
+</script>
+</body>
+</html>
