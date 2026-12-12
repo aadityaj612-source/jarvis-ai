@@ -4,77 +4,250 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JARVIS AI</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#050b16;color:#00d9ff;
- font-family:Arial,sans-serif;text-align:center;
- min-height:100vh;padding:25px 15px;
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #020914;
+  color: #dffaff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 25px 15px;
 }
-h1{letter-spacing:7px;margin-top:35px}
-.circle{
- width:190px;height:190px;border:3px solid #00d9ff;
- border-radius:50%;margin:45px auto;
- display:grid;place-items:center;
- box-shadow:0 0 30px #008cff;
- font-size:27px;
- animation:pulse 2s infinite;
+
+h1 {
+  color: #00d9ff;
+  letter-spacing: 6px;
+  font-size: 34px;
 }
-@keyframes pulse{
- 50%{box-shadow:0 0 55px #00d9ff}
+
+#orb {
+  width: 155px;
+  height: 155px;
+  margin: 25px auto;
+  border-radius: 50%;
+  border: 3px solid #00d9ff;
+  box-shadow: 0 0 25px #00d9ff, inset 0 0 25px #007bff;
+  animation: pulse 2s infinite;
 }
-button{
- background:#00bfff;color:#00111c;border:0;
- padding:14px 25px;border-radius:25px;
- font-size:16px;margin:8px;cursor:pointer;
+
+@keyframes pulse {
+  50% { transform: scale(1.07); box-shadow: 0 0 45px #00d9ff; }
 }
-#status{color:#fff;margin:20px}
-#answer{color:white;max-width:500px;margin:20px auto}
+
+#status {
+  color: #00d9ff;
+  min-height: 24px;
+}
+
+#chat {
+  max-width: 600px;
+  margin: 20px auto;
+  text-align: left;
+  background: #071727;
+  border: 1px solid #07516a;
+  border-radius: 12px;
+  padding: 15px;
+  min-height: 130px;
+  max-height: 260px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+
+input {
+  width: min(90%, 450px);
+  padding: 14px;
+  border-radius: 25px;
+  border: 1px solid #00d9ff;
+  background: #071727;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  padding: 13px 22px;
+  margin: 8px 4px;
+  border: 0;
+  border-radius: 25px;
+  background: #00bde8;
+  color: #00101a;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
 </style>
 </head>
+
 <body>
+
 <h1>J.A.R.V.I.S</h1>
-<p>PERSONAL AI ASSISTANT</p>
-<div class="circle">JARVIS</div>
-<div id="status">SYSTEM ONLINE</div>
-<button onclick="startListening()">🎤 TALK TO JARVIS</button>
-<button onclick="stopListening()">STOP</button>
-<div id="answer">Awaiting your command...</div>
+<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
+<div id="orb"></div>
+
+<p id="status">SYSTEM ONLINE</p>
+
+<div id="chat">JARVIS: Good evening. How may I assist you?</div>
+
+<input id="message" placeholder="Type your message..." />
+
+<br>
+
+<button id="send">Send</button>
+<button id="talk">🎙 Talk to JARVIS</button>
+<button id="stop">Stop Voice</button>
 
 <script>
-const statusText=document.getElementById("status");
-const answer=document.getElementById("answer");
-let recognition;
+const chat = document.getElementById("chat");
+const statusText = document.getElementById("status");
+const messageInput = document.getElementById("message");
+const sendButton = document.getElementById("send");
+const talkButton = document.getElementById("talk");
 
-function startListening(){
- const SpeechRecognition=window.SpeechRecognition||
- window.webkitSpeechRecognition;
- if(!SpeechRecognition){
-  statusText.textContent="Speech recognition unavailable";
-  return;
- }
- recognition=new SpeechRecognition();
- recognition.lang="en-IN";
- recognition.onstart=()=>statusText.textContent="LISTENING...";
- recognition.onresult=e=>{
-  const command=e.results[0][0].transcript;
-  answer.textContent="You said: "+command;
-  speak("I heard you. "+command);
- };
- recognition.onerror=()=>statusText.textContent="Microphone error";
- recognition.onend=()=>statusText.textContent="SYSTEM ONLINE";
- recognition.start();
+let recognition;
+let voices = [];
+
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
 }
-function speak(text){
- const speech=new SpeechSynthesisUtterance(text);
- speech.lang="en-IN";
- speechSynthesis.speak(speech);
+
+loadVoices();
+speechSynthesis.onvoiceschanged = loadVoices;
+
+function speak(text) {
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-IN";
+  utterance.rate = 0.92;
+  utterance.pitch = 0.75;
+
+  const englishVoices = voices.filter(v =>
+    v.lang.toLowerCase().startsWith("en")
+  );
+
+  const deepVoice = englishVoices.find(v =>
+    /male|david|mark|daniel|alex|george/i.test(v.name)
+  );
+
+  if (deepVoice) {
+    utterance.voice = deepVoice;
+  }
+
+  utterance.onstart = () => {
+    statusText.textContent = "JARVIS SPEAKING...";
+  };
+
+  utterance.onend = () => {
+    statusText.textContent = "SYSTEM ONLINE";
+  };
+
+  speechSynthesis.speak(utterance);
 }
-function stopListening(){
- if(recognition)recognition.stop();
- speechSynthesis.cancel();
- statusText.textContent="SYSTEM ONLINE";
+
+function addMessage(who, text) {
+  chat.textContent += "\n\n" + who + ": " + text;
+  chat.scrollTop = chat.scrollHeight;
 }
+
+async function askJarvis(message) {
+  if (!message.trim()) return;
+
+  addMessage("YOU", message);
+  messageInput.value = "";
+  sendButton.disabled = true;
+  talkButton.disabled = true;
+  statusText.textContent = "JARVIS THINKING...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI connection failed");
+    }
+
+    const reply = data.reply || "I could not generate a response.";
+    addMessage("JARVIS", reply);
+    speak(reply);
+
+  } catch (error) {
+    addMessage("SYSTEM", error.message);
+    statusText.textContent = "CONNECTION ERROR";
+  } finally {
+    sendButton.disabled = false;
+    talkButton.disabled = false;
+  }
+}
+
+sendButton.addEventListener("click", () => {
+  askJarvis(messageInput.value);
+});
+
+messageInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    askJarvis(messageInput.value);
+  }
+});
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    statusText.textContent = "LISTENING...";
+  };
+
+  recognition.onresult = event => {
+    const spokenText = event.results[0][0].transcript;
+    askJarvis(spokenText);
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "MICROPHONE ERROR";
+  };
+
+  recognition.onend = () => {
+    if (!sendButton.disabled) {
+      statusText.textContent = "SYSTEM ONLINE";
+    }
+  };
+
+  talkButton.addEventListener("click", () => {
+    speechSynthesis.cancel();
+    recognition.start();
+  });
+
+} else {
+  talkButton.disabled = true;
+  statusText.textContent = "VOICE INPUT NOT SUPPORTED";
+}
+
+document.getElementById("stop").addEventListener("click", () => {
+  speechSynthesis.cancel();
+  if (recognition) recognition.stop();
+  statusText.textContent = "SYSTEM ONLINE";
+});
 </script>
+
 </body>
-</html>
+ </html>
